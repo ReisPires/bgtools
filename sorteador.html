@@ -73,7 +73,7 @@
       color: var(--green-dark);
     }
 
-    select {
+    select,input[type="number"] {
       padding: 9px 12px;
       border-radius: 8px;
       border: 1px solid var(--green);
@@ -322,18 +322,14 @@
     <div class="section player-count">
       <label for="numNames">Quantidade de nomes:</label>
 
-      <select id="numNames">
-        <option value="1" selected>1</option>
-        <option value="2">2</option>
-        <option value="3">3</option>
-        <option value="4">4</option>
-        <option value="5">5</option>
-        <option value="6">6</option>
-        <option value="7">7</option>
-        <option value="8">8</option>
-        <option value="9">9</option>
-        <option value="10">10</option>
-      </select>
+      <input
+        type="number"
+        id="numNames"
+        min="1"
+        step="1"
+        value="1"
+        inputmode="numeric"
+      />
     </div>
 
 
@@ -502,6 +498,11 @@
         document.getElementById("numNames").value,
         10
       );
+
+      if (!Number.isInteger(quantidade) || quantidade < 1) {
+        alert("Digite uma quantidade válida de nomes para sortear.");
+        return;
+      }
 
       if (nomes.length === 0) {
         alert("Adicione pelo menos um nome antes de sortear.");
