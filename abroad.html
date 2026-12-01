@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eee3d1">
+<title>Abroad</title>
+<style>
+  :root {
+    --paper: #f1e7d7;
+    --paper-light: #fbf6ed;
+    --ink: #30271f;
+    --muted: #817568;
+    --line: #dfd1bd;
+    --shadow: 0 5px 18px rgba(68, 48, 27, .08);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 32px 18px 48px;
+    color: var(--ink);
+    background:
+      radial-gradient(ellipse at 12% 8%, rgba(255,255,255,.55), transparent 38%),
+      var(--paper);
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  .page {
+    width: min(100%, 760px);
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin: 0 auto 26px;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .subtitle {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 16px;
+    letter-spacing: 0;
+  }
+
+  .controls {
+    text-align: center;
+    margin: 24px 0 30px;
+  }
+
+  button {
+    border: 0;
+    border-radius: 9px;
+    padding: 13px 25px;
+    color: #fffaf2;
+    background: #594b3d;
+    font: 700 16px 'Segoe UI', sans-serif;
+    letter-spacing: 0;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,.12);
+    transition: background-color .15s ease;
+  }
+
+  button:hover { background: #6a5948; }
+  button:focus-visible { outline: 3px solid #b18b5c; outline-offset: 3px; }
+
+  #results {
+    display: grid;
+    gap: 18px;
+  }
+
+  .section {
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: rgba(255, 251, 244, .82);
+    box-shadow: var(--shadow);
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 0 0 16px;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .section-icon {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0;
+    background: transparent;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 24px;
+    text-shadow: 0 0 3px black;
+  }
+
+  .region-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .region {
+    display: flex;
+    align-items: center;
+    min-height: 58px;
+    gap: 12px;
+    padding: 10px 13px;
+    border: 1px solid #eee4d7;
+    border-radius: 9px;
+    background: var(--paper-light);
+  }
+
+  .stripe {
+    width: 9px;
+    align-self: stretch;
+    min-height: 35px;
+    flex: 0 0 9px;
+    border-radius: 5px;
+  }
+
+  .region-code {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: .3px;
+  }
+
+  .round-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .round {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    padding: 11px 13px;
+    border: 1px solid #eee4d7;
+    border-radius: 9px;
+    background: var(--paper-light);
+  }
+
+  .round-label {
+    width: auto;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+  }
+
+  .round-regions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 18px;
+  }
+
+  .mini-region {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-weight: 750;
+    letter-spacing: .2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mini-region .stripe {
+    width: 7px;
+    min-height: 23px;
+    height: 23px;
+    flex: 0 0 7px;
+  }
+
+  .mini-region {
+    justify-content: flex-start;
+  }
+
+  .mini-region:nth-child(3) {
+    justify-content: flex-start;
+  }
+
+  .separator {
+    color: #b7a995;
+    font-weight: 400;
+  }
+
+  .round-regions .mini-region:last-child {
+    justify-self: start;
+  }
+
+  .wishlist {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .wish-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #eee4d7;
+    border-radius: 9px;
+    background: var(--paper-light);
+  }
+
+  .wish-region {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .side {
+    min-width: 35px;
+    padding: 5px 9px;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .5px;
+  }
+
+  .side-a {
+    color: #285c4a;
+    background: #d7eadc;
+    border: 1px solid #b8d6c1;
+  }
+
+  .side-b {
+    color: #805322;
+    background: #f4e2c5;
+    border: 1px solid #e8c995;
+  }
+
+  .legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend .side { min-width: 25px; padding: 2px 6px; }
+
+  .hint {
+    margin: 0;
+    color: var(--muted);
+    text-align: center;
+    font-size: 14px;
+  }
+
+  @media (max-width: 520px) {
+    body { padding: 25px 13px 36px; }
+    .section { padding: 16px 13px; }
+    .section-heading { font-size: 21px; }
+    .region-grid, .wishlist { grid-template-columns: 1fr; }
+    .round { align-items: start; gap: 8px; grid-template-columns: 72px minmax(0, 1fr); }
+    .round-label { padding-top: 4px; }
+    .round-regions { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 7px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <h1>✈️ Abroad ✈️</h1>
+  </header>
+
+  <div class="controls">
+    <button type="button" onclick="gerarPartida()">Monte uma partida!</button>
+  </div>
+
+  <div id="results" aria-live="polite">
+  </div>
+</main>
+
+<script>
+  // Regiões e cores conforme o material de referência.
+  const REGIOES = [
+    { sigla: "NOR", cor: "#087c86" },
+    { sigla: "LES", cor: "#81246f" },
+    { sigla: "SUL", cor: "#fa654d" },
+    { sigla: "OES", cor: "#85c83c" },
+    { sigla: "CEN", cor: "#8a3ca0" },
+    { sigla: "ITA", cor: "#a90035" },
+    { sigla: "FRB", cor: "#e85e88" },
+    { sigla: "BAL", cor: "#ff9946" },
+    { sigla: "BRI", cor: "#18b99e" },
+    { sigla: "DAC", cor: "#c52f9c" }
+  ];
+
+  // Ordem fixa solicitada para a Lista dos Desejos.
+  const ORDEM_DESEJOS = ["NOR", "BRI", "OES", "FRB", "ITA", "DAC", "CEN", "LES", "SUL", "BAL"];
+
+  function embaralhar(lista) {
+    const copia = [...lista];
+    for (let i = copia.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copia[i], copia[j]] = [copia[j], copia[i]];
+    }
+    return copia;
+  }
+
+  function barraRegiao(regiao, classeExtra = "") {
+    return `
+      <span class="stripe ${classeExtra}" style="background:${regiao.cor}" aria-hidden="true"></span>
+      <span class="region-code">${regiao.sigla}</span>
+    `;
+  }
+
+  function gerarPartida() {
+    const sorteadas = embaralhar(REGIOES);
+    const bonus = sorteadas.slice(0, 2);
+    const restantes = sorteadas.slice(2);
+    const pares = [];
+
+    for (let i = 0; i < restantes.length; i += 2) {
+      pares.push([restantes[i], restantes[i + 1]]);
+    }
+
+    const porSigla = Object.fromEntries(REGIOES.map(r => [r.sigla, r]));
+    const desejos = ORDEM_DESEJOS.map(sigla => ({
+      regiao: porSigla[sigla],
+      lado: Math.random() < 0.5 ? "A" : "B"
+    }));
+
+    const bonusHtml = bonus.map(r => `
+      <div class="region">${barraRegiao(r)}</div>
+    `).join("");
+
+    const festivaisHtml = pares.map((par, indice) => `
+      <div class="round">
+        <div class="round-label">Rodada ${indice + 1}</div>
+        <div class="round-regions">
+          <span class="mini-region">
+            <span class="stripe" style="background:${par[0].cor}" aria-hidden="true"></span>
+            ${par[0].sigla}
+          </span>
+          <span class="mini-region">
+            <span class="stripe" style="background:${par[1].cor}" aria-hidden="true"></span>
+            ${par[1].sigla}
+          </span>
+        </div>
+      </div>
+    `).join("");
+
+    const desejosHtml = desejos.map(item => `
+      <div class="wish-item">
+        <div class="wish-region">${barraRegiao(item.regiao)}</div>
+        <span class="side side-${item.lado.toLowerCase()}">Lado ${item.lado}</span>
+      </div>
+    `).join("");
+
+    document.getElementById("results").innerHTML = `
+      <section class="section">
+        <h2 class="section-heading"><span class="section-icon">⭐</span> Marcadores de Bônus</h2>
+        <div class="region-grid">${bonusHtml}</div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-heading"><span class="section-icon">🎉</span> Festivais</h2>
+        <div class="round-list">${festivaisHtml}</div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-heading"><span class="section-icon">🪣</span> Lista dos Desejos</h2>
+        <div class="wishlist">${desejosHtml}</div>
+      </section>
+    `;
+
+    document.getElementById("results").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+</script>
+</body>
+</html>
