@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spirit Island</title>
+<style>
+:root{--bg:#101d35;--panel:#192b49;--panel2:#213858;--line:#355276;--text:#edf4ff;--muted:#a9bdd8;--blue:#5ca9ed;--blue2:#2e78bd;--gold:#f3c969;--danger:#ff8585}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#1b3456 0,#101d35 58%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:24px 14px 40px}
+main{max-width:900px;margin:auto}
+header{text-align:center;margin:8px 0 24px}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);margin:0;color:#fff;letter-spacing:.02em}
+header p{color:var(--muted);margin:7px 0 0}
+.panel{background:rgba(25,43,73,.96);border:1px solid var(--line);border-radius:16px;padding:19px;margin:14px 0;box-shadow:0 8px 24px #07122555}
+h2{font-size:1.08rem;margin:0 0 14px;color:#d9eaff}
+.controls{display:grid;grid-template-columns:1fr 2fr;gap:18px;align-items:start}
+label{color:var(--muted);font-size:.93rem}
+select{display:block;width:100%;margin-top:7px;background:#10223d;color:var(--text);border:1px solid #49688f;border-radius:9px;padding:11px;font:inherit}
+.checks{display:flex;flex-wrap:wrap;gap:9px}
+.check{display:flex;align-items:center;gap:7px;padding:9px 12px;background:#10223d;border:1px solid #3a587c;border-radius:9px;color:var(--text);cursor:pointer}
+input{accent-color:var(--blue);width:17px;height:17px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20px;cursor:pointer;transition:filter .15s}
+button:hover{filter:brightness(1.1)}
+.primary{background:var(--blue);color:#09203a;width:100%;font-size:1.05rem;margin-top:17px}
+.secondary{background:#29496e;color:var(--text);border:1px solid #52749b}
+.actions{display:flex;gap:10px;margin-top:14px}
+.actions button{flex:1}
+.error{display:none;color:var(--danger);margin:12px 0 0;font-size:.92rem}
+.results{display:none}
+.results h2{margin-bottom:13px}
+.spirits{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.result-card{background:#10223d;border:1px solid #365477;border-radius:12px;padding:14px;min-width:0}
+.result-card .eyebrow{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.result-card .name{font-size:1.03rem;font-weight:750;line-height:1.3}
+.result-card .meta{font-size:.82rem;color:var(--muted);margin-top:7px}
+.boards{display:flex;flex-direction:column;align-items:center;gap:9px;margin:14px auto 2px;max-width:520px}
+.board-row{display:flex;justify-content:center;gap:9px;width:100%}
+.board{background:linear-gradient(145deg,#274d75,#183452);border:2px solid #6b9bc5;border-radius:10px;width:min(28vw,112px);height:76px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800;color:#fff;box-shadow:inset 0 0 18px #ffffff0d}
+.map-six{display:grid;grid-template-columns:1fr 1fr;gap:15px;width:100%}
+.map-group{display:flex;flex-direction:column;gap:9px}
+.map-group .board{width:100%}
+.map-group .board-row{gap:7px}
+.map-group .board-row .board{width:50%;height:66px}
+.note{color:var(--muted);font-size:.82rem;margin-top:10px}
+footer{text-align:center;color:#819ab8;font-size:.78rem;margin:20px 0}
+@media(max-width:620px){body{padding:16px 10px 30px}.panel{padding:15px}.controls{grid-template-columns:1fr}.board{height:66px}.actions{flex-direction:column}.map-six{gap:8px}.map-group{gap:7px}.map-group .board-row{gap:5px}.map-group .board-row .board{height:58px;font-size:1.45rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>👻 Spirit Island 👻</h1>
+</header>
+
+<section class="panel">
+  <h2>⚙️ Configuração</h2>
+  <div class="controls">
+    <label>Quantidade de jogadores
+      <select id="players">
+        <option value="1">1 jogador</option><option value="2" selected>2 jogadores</option>
+        <option value="3">3 jogadores</option><option value="4">4 jogadores</option>
+        <option value="5">5 jogadores</option><option value="6">6 jogadores</option>
+      </select>
+    </label>
+    <div>
+      <label style="display:block;margin-bottom:8px">Complexidade dos espíritos</label>
+      <div class="checks">
+        <label class="check"><input type="checkbox" value="Baixa" checked> Baixa</label>
+        <label class="check"><input type="checkbox" value="Moderada" checked> Moderada</label>
+        <label class="check"><input type="checkbox" value="Alta" checked> Alta</label>
+        <label class="check"><input type="checkbox" value="Muito Alta" checked> Muito alta</label>
+      </div>
+    </div>
+  </div>
+  <button class="primary" id="generate">Monte uma partida!</button>
+  <p class="error" id="error"></p>
+</section>
+
+<div class="results" id="results">
+  <section class="panel">
+    <h2>👻 Espíritos</h2>
+    <div class="spirits" id="spiritResults"></div>
+  </section>
+  <section class="panel">
+    <h2>🗺️ Tabuleiros da ilha</h2>
+    <div class="boards" id="boardResults"></div>
+  </section>
+  <section class="panel">
+    <h2>⚔️ Adversário</h2>
+    <div id="adversaryResult"></div>
+  </section>
+  <section class="panel">
+    <h2>📜 Cenário</h2>
+    <div id="scenarioResult"></div>
+  </section>
+</div>
+</main>
+<script>
+// Edite este objeto para incluir, remover ou ajustar os componentes da sua coleção.
+// Os nomes em português são traduções de referência; confira a nomenclatura da sua edição.
+const DATA = {
+  spirits: [
+    // BAIXA
+    {name:"Impacto Súbito do Relâmpago", complexity:"Baixa", emoji:"⚡", source:"Jogo base"},
+    {name:"Rio Transborda sob o Sol", complexity:"Baixa", emoji:"💧", source:"Jogo base"},
+    {name:"Sombras Tremulam como Chamas", complexity:"Baixa", emoji:"🌑", source:"Jogo base"},
+    {name:"Força Vital da Terra", complexity:"Baixa", emoji:"🪨", source:"Jogo base"},
+
+    {name:"Olhos nas Árvores Estão de Vigia", complexity:"Baixa", emoji:"👁️", source:"Horizontes"},
+    {name:"Dentes que Devoram sob os Pés se Escondem", complexity:"Baixa", emoji:"🦷", source:"Horizontes"},
+    {name:"Lama Insondável do Pântano", complexity:"Baixa", emoji:"💩", source:"Horizontes"},
+    {name:"Calor Ascendente de Pedra e Areia", complexity:"Baixa", emoji:"☀️", source:"Horizontes"},
+    {name:"Redemoinho de Vento Ensolarado", complexity:"Baixa", emoji:"🌪️", source:"Horizontes"},
+
+    // MODERADA
+    {name:"Alastrar Desenfreado de Verde", complexity:"Moderada", emoji:"🍃", source:"Jogo base"},
+    {name:"Voz do Trovão", complexity:"Moderada", emoji:"🥁", source:"Jogo base"},
+
+    {name:"Guardião das Matas Proibidas", complexity:"Moderada", emoji:"🌳", source:"Galhos e Garras"},
+    {name:"Presas Afiadas Atrás das Folhas", complexity:"Moderada", emoji:"🐅", source:"Galhos e Garras"},
+
+    {name:"Muitas Mentes se Movem Como Uma", complexity:"Moderada", emoji:"🐦‍⬛", source:"Terra Acidentada"},
+    {name:"Memória Mutável das Eras", complexity:"Moderada", emoji:"📚", source:"Terra Acidentada"},
+    {name:"Desafio Inabalável da Pedra", complexity:"Moderada", emoji:"⛰️", source:"Terra Acidentada"},
+    {name:"Vulcão Erupcionando Alto", complexity:"Moderada", emoji:"🌋", source:"Terra Acidentada"},
+    {name:"Trapaceiro Risonho Incita Problemas", complexity:"Moderada", emoji:"🎭", source:"Terra Acidentada"},
+    {name:"Atração da Floresta Profunda", complexity:"Moderada", emoji:"✨", source:"Terra Acidentada"},
+
+    {name:"Colosso do Olho em Brasa", complexity:"Moderada", emoji:"🐢", source:"Natureza Encarnada"},
+    {name:"Vigilante dos Lares", complexity:"Moderada", emoji:"🐕", source:"Natureza Encarnada"},
+    {name:"Raízes Imponentes da Selva", complexity:"Moderada", emoji:"🌱", source:"Natureza Encarnada"},
+
+    // ALTA
+    {name:"Abraço Voraz do Oceano", complexity:"Alta", emoji:"🌊", source:"Jogo base"},
+    {name:"Arauto dos Sonhos e Pesadelos", complexity:"Alta", emoji:"🌙", source:"Jogo base"},
+
+    {name:"Coração do Incêndio Florestal", complexity:"Alta", emoji:"🔥", source:"Penas e Chamas"},
+    {name:"Aguaceiro Inunda o Mundo", complexity:"Alta", emoji:"🌧️", source:"Penas e Chamas"},
+    {name:"Serpente Dormindo sob a Ilha", complexity:"Alta", emoji:"🐍", source:"Penas e Chamas"},
+
+    {name:"Manto da Névoa Silenciona", complexity:"Alta", emoji:"💨", source:"Terra Acidentada"},
+    {name:"Vingança como uma Praga Ardente", complexity:"Alta", emoji:"☣️", source:"Terra Acidentada"},
+
+    {name:"Bafo Arrepiante de Treva no Cangote", complexity:"Alta", emoji:"💀", source:"Natureza Encarnada"},
+    {name:"Olhar Atento e Implacável do Sol", complexity:"Alta", emoji:"🌞", source:"Natureza Encarnada"},
+    {name:"Voz Errante Pranteia o Delírio", complexity:"Alta", emoji:"🎶", source:"Natureza Encarnada"},
+    {name:"Águas Feridas em Sangria Desatada", complexity:"Alta", emoji:"🩸", source:"Natureza Encarnada"},
+
+    // MUITO ALTA
+    {name:"Localizador das Rotas Invisíveis", complexity:"Muito Alta", emoji:"🕊️", source:"Penas e Chamas"},
+
+    {name:"Dias Fraturados Dividem o Céu", complexity:"Muito Alta", emoji:"⏳", source:"Terra Acidentada"},
+    {name:"Luz Estelar Busca sua Forma", complexity:"Muito Alta", emoji:"🌌", source:"Terra Acidentada"},
+
+    {name:"Dança e Conjura Tremores de Terra", complexity:"Muito Alta", emoji:"🌋", source:"Natureza Encarnada"}
+],
+  adversaries: [
+    {name:"O Reino da Inglaterra", emoji:"👑", source:"Jogo base"},
+    {name:"Reino da Suécia", emoji:"⚔️", source:"Jogo base"},
+    {name:"O Reino da Prússia-Brandemburgo", emoji:"🦅", source:"Jogo base"},
+    {name:"O Reino da França (Colônia de Plantação)", emoji:"🌾", source:"Galhos e Garras"},
+    {name:"O Czarismo da Rússia", emoji:"🐻", source:"Terra Acidentada"},
+    {name:"A Monarquia de Habsburgo (Colônia Pecuária)", emoji:"🐄", source:"Terra Acidentada"},
+    {name:"O Reino da Escócia", emoji:"🏴", source:"Penas e Chamas"},
+    {name:"Expedição Mineradora dos Habsburgo", emoji:"⛏️", source:"Natureza Encarnada"}
+  ],
+  scenarios: [
+    {name:"Blitz", emoji:"⚡", source:"Jogo base"},
+    {name:"Proteja o Coração da Ilha", emoji:"❤️", source:"Jogo base"},
+    {name:"Insurreição Dahan", emoji:"🛖", source:"Jogo base"},
+    {name:"Rituais de Terror", emoji:"🕯️", source:"Jogo base"},
+    {name:"Poderes Há Muito Esquecidos", emoji:"📜", source:"Galhos e Garras"},
+    {name:"Rituais da Chama Destrutiva", emoji:"🔥", source:"Galhos e Garras"},
+    {name:"Segunda Onda", emoji:"⛵", source:"Galhos e Garras"},
+    {name:"Proteger a Costa", emoji:"🏝️", source:"Galhos e Garras"},
+    {name:"Invocação Elemental", emoji:"🔮", source:"Terra Acidentada"},
+    {name:"Roubo Desprezível", emoji:"🗝️", source:"Terra Acidentada"},
+    {name:"O Grande Rio", emoji:"🌊", source:"Terra Acidentada"},
+    {name:"Uma Diversidade de Espíritos", emoji:"🌈", source:"Penas e Chamas"},
+    {name:"Terrenos Variados", emoji:"🏞️", source:"Penas e Chamas"},
+    {name:"Ondas de Colonização", emoji:"🚢", source:"Natureza Encarnada"},
+    {name:"O Desenrolar do Destino", emoji:"🧶", source:"Natureza Encarnada"}
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const shuffle = arr => [...arr].sort(()=>Math.random()-.5);
+let lastSetup = null;
+
+function card(item, label){
+  return `<div class="result-card">${label ? `<div class="eyebrow">${label}</div>` : ""}<div class="name">${item.emoji} ${item.name}</div><div class="meta">${item.complexity ? item.complexity+" · " : ""}${item.source||""}</div></div>`;
+}
+function renderBoards(boards, n){
+  const root=$("boardResults"); root.innerHTML="";
+  const row=(items)=>`<div class="board-row">${items.map(x=>`<div class="board">${x}</div>`).join("")}</div>`;
+  if(n===1) root.innerHTML=row(boards);
+  if(n===2) root.innerHTML=row([boards[0]])+row([boards[1]]);
+  if(n===3) root.innerHTML=row([boards[0]])+row(boards.slice(1));
+  if(n===4) root.innerHTML=row(boards.slice(0,2))+row(boards.slice(2));
+  if(n===5) root.innerHTML=row(boards.slice(0,3))+row(boards.slice(3));
+  if(n===6){
+    root.innerHTML=`<div class="map-six">${[0,1].map(g=>`<div class="map-group">${row([boards[g*3]])}${row(boards.slice(g*3+1,g*3+3))}</div>`).join("")}</div>`;
+  }
+}
+function generate(){
+  const n=Number($("players").value);
+  const selected=[...document.querySelectorAll('.checks input:checked')].map(x=>x.value);
+  const pool=DATA.spirits.filter(s=>selected.includes(s.complexity));
+  $("error").style.display="none";
+  if(!selected.length){$("error").textContent="Selecione ao menos uma faixa de complexidade."; $("error").style.display="block";return;}
+  if(pool.length<n){$("error").textContent=`Há apenas ${pool.length} espíritos nas complexidades selecionadas; são necessários ${n}.`; $("error").style.display="block";return;}
+  const spirits=shuffle(pool).slice(0,n);
+  const boards=shuffle(["A","B","C","D","E","F"]).slice(0,n);
+  const adversary=pick(DATA.adversaries), scenario=pick(DATA.scenarios);
+  lastSetup={spirits,boards,adversary,scenario,n};
+  $("spiritResults").innerHTML=spirits.map((s,i)=>card(s,`Jogador ${i+1}`)).join("");
+  renderBoards(boards,n);
+  $("adversaryResult").innerHTML=card(adversary);
+  $("scenarioResult").innerHTML=card(scenario);
+  $("results").style.display="block";
+}
+$("generate").addEventListener("click",generate);
+</script>
+</body>
+</html>
